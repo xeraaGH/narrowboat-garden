@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Narrowboat Garden — kebun di atas perahu kanal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="title-block">
+      <h1>The Narrowboat Garden</h1>
+      <p class="tagline">Kebun gue jalan-jalan. Perahu sempit, sepuluh kotak tanam, enam desa.</p>
+    </div>
+    <div class="stats">
+      <span id="day-label">Hari 1 / 28</span>
+      <span id="week-label">Minggu 1</span>
+      <span id="coins-label">12 koin</span>
+      <span id="actions-label" title="Aksi tersisa hari ini">☀☀☀☀☀☀</span>
+      <span id="water-label">💧 8 / 12</span>
+      <span id="weather-label">☀ Cerah</span>
+      <span id="village-label">⚓ Willowford</span>
+      <span id="score-label">Skor 0</span>
+      <button id="mute-btn" class="mini-btn">🔊 Suara hidup</button>
+    </div>
+  </header>
+
+  <main id="layout">
+    <aside id="left-col">
+      <section class="panel">
+        <h2>Kantong Benih <span class="hint">klik buat nanam · tombol 1–7</span></h2>
+        <div id="seed-pouch"></div>
+        <button id="buy-seed-btn" class="wide-btn">Beli 1 benih yang dipilih</button>
+      </section>
+      <section class="panel">
+        <h2>Keranjang Panen</h2>
+        <div id="basket"></div>
+        <p id="compost-label" class="muted">Kompos: 0 karung</p>
+      </section>
+      <section class="panel">
+        <h2>Alat <span class="hint">W siram · H panen · C kompos · spasi akhiri hari</span></h2>
+        <div class="tools">
+          <button class="tool-btn" data-tool="plant">🌱 Tanam</button>
+          <button class="tool-btn" data-tool="water">💧 Siram</button>
+          <button class="tool-btn" data-tool="harvest">🧺 Panen</button>
+          <button class="tool-btn" data-tool="compost">🌿 Kompos</button>
+          <button class="tool-btn" data-tool="spray">🧴 Semprot kutu</button>
+        </div>
+        <p id="tool-hint" class="muted"></p>
+        <div class="tools">
+          <button id="dip-btn" class="wide-btn">🪣 Nimba dari kanal (+4 air)</button>
+          <button id="compost-btn" class="wide-btn">♻ Bikin kompos (2 panen → 1 karung)</button>
+          <button id="end-day-btn" class="wide-btn primary">🌙 Akhiri hari</button>
+        </div>
+      </section>
+    </aside>
+
+    <section id="center-col">
+      <div id="scene">
+        <div id="rain-overlay"></div>
+        <svg id="canal-scene" viewBox="0 0 900 150" preserveAspectRatio="xMidYMid slice" aria-label="Kanal, perahu Wren, dan Rosie dengan kaleng airnya">
+          <rect x="0" y="0" width="900" height="86" fill="#bfe3ee"/>
+          <circle cx="770" cy="26" r="18" fill="#f7d774"/>
+          <path d="M40 30 q30 -14 60 0 q30 14 60 0 q30 -14 60 0" stroke="#fff" stroke-width="4" fill="none" opacity="0.7"/>
+          <path d="M600 44 q30 -12 60 0 q30 12 60 0" stroke="#fff" stroke-width="4" fill="none" opacity="0.7"/>
+          <rect x="0" y="86" width="900" height="64" fill="#5d8a6a"/>
+          <ellipse cx="120" cy="98" rx="26" ry="7" fill="#4a7c59"/>
+          <ellipse cx="820" cy="96" rx="30" ry="8" fill="#4a7c59"/>
+          <!-- the boat Wren -->
+          <g id="boat">
+            <rect x="280" y="96" width="360" height="26" rx="8" fill="#8c3b2e"/>
+            <rect x="280" y="96" width="360" height="8" rx="4" fill="#a34a3a"/>
+            <rect x="300" y="66" width="120" height="32" rx="4" fill="#2e6b4f"/>
+            <rect x="312" y="74" width="26" height="18" rx="2" fill="#f7d774"/>
+            <rect x="352" y="74" width="26" height="18" rx="2" fill="#f7d774"/>
+            <circle cx="560" cy="72" r="12" fill="#f2b705"/>
+            <path d="M560 60 v24 M548 72 h24" stroke="#7a4a12" stroke-width="2"/>
+            <text x="430" y="114" font-size="15" fill="#f5e9d0" font-family="serif">WREN</text>
+          </g>
+          <!-- Rosie, can in hand -->
+          <g id="rosie">
+            <circle cx="655" cy="52" r="9" fill="#f2c9a0"/>
+            <path d="M646 50 q9 -12 18 0 l-2 -6 q-7 -6 -14 0 z" fill="#c96f4a"/>
+            <rect x="648" y="61" width="14" height="24" rx="5" fill="#3f6d8e"/>
+            <rect x="650" y="85" width="5" height="12" fill="#2e3d4a"/>
+            <rect x="657" y="85" width="5" height="12" fill="#2e3d4a"/>
+            <g id="rosie-can">
+              <rect x="662" y="64" width="20" height="13" rx="2" fill="#7a8a99"/>
+              <rect x="664" y="61" width="16" height="4" rx="2" fill="#5d6d7c"/>
+              <path d="M682 68 q12 2 10 10" stroke="#7a8a99" stroke-width="3.5" fill="none"/>
+              <path class="can-drops" d="M690 82 l-2 7 M695 81 l-2 8 M685 83 l-2 6" stroke="#7fb8d9" stroke-width="2.2"/>
+            </g>
+          </g>
+          <!-- ducks on the cut -->
+          <g id="ducks">
+            <ellipse cx="180" cy="106" rx="10" ry="6" fill="#fff"/>
+            <circle cx="189" cy="101" r="4.5" fill="#fff"/>
+            <path d="M193 101 l6 2 -6 2 z" fill="#ef7d1a"/>
+            <ellipse cx="730" cy="112" rx="8" ry="5" fill="#6b4a2f"/>
+            <circle cx="737" cy="108" r="3.6" fill="#6b4a2f"/>
+          </g>
+        </svg>
+        <div id="scene-caption">Perahu Wren, kanal, dan Rosie — kaleng airnya selalu di tangan.</div>
+      </div>
+
+      <section class="panel">
+        <h2>Dek Kebun — 10 kotak tanam <span class="hint">klik kotak sesuai alat yang dipilih</span></h2>
+        <div id="deck"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Berlayar <span class="hint">2 aksi sekali jalan · pintu air kadang minta tomat</span></h2>
+        <div id="sail-row"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Catatan Rosie</h2>
+        <div id="log"></div>
+      </section>
+    </section>
+
+    <aside id="right-col">
+      <section class="panel">
+        <h2>Desa: <span id="village-name">Willowford</span></h2>
+        <p id="village-blurb" class="muted"></p>
+        <p>Nama baik di sini: <span id="village-rep"></span></p>
+        <h3>Pesanan pasar</h3>
+        <div id="orders"></div>
+      </section>
+      <section class="panel">
+        <h2>Kalender Musim — 28 hari</h2>
+        <div id="calendar"></div>
+        <p id="cal-note" class="muted"></p>
+      </section>
+      <section class="panel howto">
+        <h2>Cara main</h2>
+        <p>Tanam, siram, panen. Tiap hari cuma ada 6 aksi — pilih yang paling cuan. Tanaman yang disiram tumbuh semalam; yang kering dua hari layu. Bunga matahari manggil lebah, lebah ngebutin kotak sebelahnya. Jual panen di pasar, anterin pesanan desa, dan ingat: tiap minggu satu tanaman bayar 2×.</p>
+      </section>
+    </aside>
+  </main>
+
+  <div id="end-screen" class="hidden">
+    <div class="end-card">
+      <h2>Musim selesai 🌻</h2>
+      <p id="end-grade"></p>
+      <p id="end-stats" class="muted"></p>
+      <button class="wide-btn primary" onclick="location.reload()">Main musim baru</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
